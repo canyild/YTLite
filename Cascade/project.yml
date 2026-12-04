@@ -1,0 +1,54 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen
+# Then set your Team on both targets. If you change the bundle id prefix,
+# change the App Group below and in Shared/AppLibrary.swift to match.
+name: Cascade
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Cascade:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Cascade
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.cascade
+            CFBundleURLSchemes: [cascade]
+    entitlements:
+      path: App/Cascade.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.cascade]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.cascade
+    dependencies:
+      - target: CascadeWidget
+  CascadeWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Cascade
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/CascadeWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.cascade]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.cascade.widget
