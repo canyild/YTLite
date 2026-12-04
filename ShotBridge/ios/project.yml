@@ -1,0 +1,98 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen generate
+# Then set your Team in Signing & Capabilities (or set DEVELOPMENT_TEAM below).
+name: ShotBridge
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""            # your Apple Team ID
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # Change these together if you change the bundle id prefix.
+    SHOTBRIDGE_BUNDLE_ID: com.example.shotbridge
+    SHOTBRIDGE_APP_GROUP: group.com.example.shotbridge
+
+targets:
+  ShotBridge:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: ShotBridgeShare
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHOTBRIDGE_BUNDLE_ID)
+    entitlements:
+      path: App/ShotBridge.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(SHOTBRIDGE_APP_GROUP)
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(SHOTBRIDGE_BUNDLE_ID).shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ShotBridge
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
+           UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ShotBridgeAppGroup: $(SHOTBRIDGE_APP_GROUP)
+        ShotBridgeKeychainGroup: $(AppIdentifierPrefix)$(SHOTBRIDGE_BUNDLE_ID).shared
+        CFBundleURLTypes:
+          - CFBundleURLName: $(SHOTBRIDGE_BUNDLE_ID).pair
+            CFBundleURLSchemes: [shotbridge]
+        NSPhotoLibraryUsageDescription: ShotBridge shows your recent screenshots so you can mark them up and send them to Claude Code.
+        NSCameraUsageDescription: The camera scans the pairing QR code shown by `shotbridge serve` on your computer.
+        NSLocalNetworkUsageDescription: ShotBridge sends your marked-up screenshots to the bridge running on your computer.
+        NSBonjourServices: [_shotbridge._tcp]
+        NSAppTransportSecurity:
+          # The bridge is a plain-HTTP server on your own network (or Tailscale), protected by the pairing token.
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+
+  ShotBridgeShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShareExtension
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHOTBRIDGE_BUNDLE_ID).share
+    entitlements:
+      path: ShareExtension/ShotBridgeShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(SHOTBRIDGE_APP_GROUP)
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(SHOTBRIDGE_BUNDLE_ID).shared
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: ShotBridge
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        ShotBridgeAppGroup: $(SHOTBRIDGE_APP_GROUP)
+        ShotBridgeKeychainGroup: $(AppIdentifierPrefix)$(SHOTBRIDGE_BUNDLE_ID).shared
+        NSLocalNetworkUsageDescription: ShotBridge sends your marked-up screenshots to the bridge running on your computer.
+        NSBonjourServices: [_shotbridge._tcp]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1
